@@ -93,6 +93,15 @@ html > body {
     font-size: 0.85em;
 }
 
+.list-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-top: 4px;
+    font-size: 0.85em;
+    opacity: 0.5;
+}
+
 .dimmed {
     opacity: 0.4;
 }

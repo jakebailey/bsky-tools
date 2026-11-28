@@ -3,17 +3,10 @@ import "./App.css";
 import { makePersisted } from "@solid-primitives/storage";
 import { useNavigate, useParams } from "@solidjs/router";
 import { type Component, createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
-import {
-    avatarFallback,
-    cleanHandle,
-    getAllFollows,
-    isEngagementHacker,
-    mapConcurrent,
-    profilePrefix,
-} from "../../shared/bsky";
+import { cleanHandle, getAllFollows, isEngagementHacker, mapConcurrent, profilePrefix } from "../../shared/bsky";
 import { HandleInput } from "../../shared/HandleInput";
+import { ListDetails } from "../../shared/ListDetails";
 import { ProfileCard } from "../../shared/ProfileCard";
-import { RichText } from "../../shared/RichText";
 import { ToolsBackLink } from "../../shared/ToolApp";
 import {
     type AtprotoList,
@@ -375,74 +368,18 @@ const Page: Component = () => {
                                     }}
                                 >
                                     <div>
-                                        <a href={list.list.url}>{list.list.name}</a> by{" "}
-                                        <img
-                                            src={list.profile.avatar || avatarFallback}
-                                            alt=""
-                                            class="avatar-inline"
+                                        <ListDetails
+                                            list={list.list}
+                                            creator={list.profile}
+                                            listItemCount={list.listItemCount}
+                                            latestItemAt={list.latestItemAt}
+                                            labels={list.labels}
+                                            addedAt={list.addedAt}
+                                            addedHandle={(() => {
+                                                const current = state();
+                                                return current.status === "done" ? current.profile.handle : undefined;
+                                            })()}
                                         />
-                                        <a href={`${profilePrefix}${list.profile.handle}`}>
-                                            {list.profile.handle}
-                                        </a>{" "}
-                                        <span class="follower-count">
-                                            ({list.profile.followersCount?.toLocaleString()} followers)
-                                        </span>
-                                        <Show when={isEngagementHacker(list.profile)}>
-                                            {" "}
-                                            <span
-                                                class="hacker-badge"
-                                                title="Suspected engagement hacker (following 10k+ with high follow ratio)"
-                                            >
-                                                ⚠️
-                                            </span>
-                                        </Show>
-                                        <Show when={list.labels?.some((l) => l.val === "!hide")}>
-                                            {" "}
-                                            <span
-                                                class="hidden-badge"
-                                                title="This list is hidden by Bluesky's moderation"
-                                            >
-                                                🚫 Hidden by Bluesky
-                                            </span>
-                                        </Show>
-                                        <div class="list-meta">
-                                            <Show when={list.listItemCount != null}>
-                                                <span class="list-size">
-                                                    {list.listItemCount!.toLocaleString()} members
-                                                </span>
-                                            </Show>
-                                            <Show when={list.latestItemAt}>
-                                                <span class="date-added">
-                                                    last updated{" "}
-                                                    {new Date(list.latestItemAt!).toLocaleDateString(undefined, {
-                                                        year: "numeric",
-                                                        month: "short",
-                                                        day: "numeric",
-                                                    })}
-                                                </span>
-                                            </Show>
-                                            <Show when={list.addedAt}>
-                                                {(() => {
-                                                    const s = state();
-                                                    const handle = s.status === "done" ? s.profile.handle : undefined;
-                                                    return (
-                                                        <span class="date-added">
-                                                            {handle ? `@${handle}` : "user"} added{" "}
-                                                            {new Date(list.addedAt!).toLocaleDateString(undefined, {
-                                                                year: "numeric",
-                                                                month: "short",
-                                                                day: "numeric",
-                                                            })}
-                                                        </span>
-                                                    );
-                                                })()}
-                                            </Show>
-                                        </div>
-                                        <Show when={list.list.description}>
-                                            <p>
-                                                <RichText text={list.list.description!} />
-                                            </p>
-                                        </Show>
                                         <Show when={viewerFollows()}>
                                             {(_follows) => {
                                                 const check = () => listChecks()[list.list.url];

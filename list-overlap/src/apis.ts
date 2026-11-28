@@ -1,6 +1,6 @@
 import { ok } from "@atcute/client";
 import { isActorIdentifier, isDid, isRecordKey } from "@atcute/lexicons/syntax";
-import { cleanHandle, getAllFollows, getProfile, rpc } from "../../shared/bsky";
+import { cleanHandle, getAllFollows, getLatestListItemAt, getProfile, rpc } from "../../shared/bsky";
 
 const listCollection = "app.bsky.graph.list";
 
@@ -28,8 +28,9 @@ export async function findListOverlap(
 ) {
     const actor = cleanHandle(handle);
     const { owner, key } = parseListLink(link);
-    const listDid = isDid(owner) ? Promise.resolve(owner) : getProfile(owner, signal).then((profile) => profile.did);
     const profileRequest = getProfile(actor, signal);
+    const ownerProfileRequest = isDid(owner) ? undefined : owner === actor ? profileRequest : getProfile(owner, signal);
+    const listDid = ownerProfileRequest ? ownerProfileRequest.then(({ did }) => did) : Promise.resolve(owner);
     const followsRequest = profileRequest.then(({ did }) =>
         getAllFollows(did, ({ current }) => onProgress({ follows: current }), signal)
     );
@@ -38,7 +39,20 @@ export async function findListOverlap(
         signal,
     })));
 
-    const [profile, follows, firstPage] = await Promise.all([profileRequest, followsRequest, firstPageRequest]);
+    const creatorRequest = Promise.all([firstPageRequest, profileRequest, ownerProfileRequest]).then(
+        ([{ list }, profile, ownerProfile]) => {
+            const did = list.creator.did;
+            if (did === profile.did) return profile;
+            if (did === ownerProfile?.did) return ownerProfile;
+            return getProfile(did, signal);
+        },
+    );
+    const [profile, follows, firstPage, creator] = await Promise.all([
+        profileRequest,
+        followsRequest,
+        firstPageRequest,
+        creatorRequest,
+    ]);
     const list = firstPage.list;
     const matches = new Map<string, (typeof firstPage.items)[number]["subject"]>();
     const seenCursors = new Set<string>();
@@ -62,8 +76,9 @@ export async function findListOverlap(
 
     return {
         profile,
-        list,
-        listUrl: `https://bsky.app/profile/${list.creator.did}/lists/${key}`,
+        list: { ...list, url: `https://bsky.app/profile/${creator.did}/lists/${key}` },
+        creator,
+        latestItemAt: getLatestListItemAt(firstPage.items),
         followsCount: follows.size,
         matches: [...matches.values()].sort((a, b) => a.handle.localeCompare(b.handle)),
     };

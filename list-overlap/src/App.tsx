@@ -2,6 +2,7 @@ import { useNavigate, useSearchParams } from "@solidjs/router";
 import { type Component, createEffect, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
 import { cleanHandle, profilePrefix } from "../../shared/bsky";
 import { HandleInput } from "../../shared/HandleInput";
+import { ListDetails } from "../../shared/ListDetails";
 import { ProfileCard } from "../../shared/ProfileCard";
 import { ProfileIdentity } from "../../shared/ProfileIdentity";
 import { ToolsBackLink } from "../../shared/ToolApp";
@@ -112,9 +113,15 @@ const Page: Component = () => {
                         return (
                             <>
                                 <ProfileCard profile={result().profile} />
-                                <h2>
-                                    <a href={result().listUrl}>{result().list.name}</a>
-                                </h2>
+                                <blockquote>
+                                    <ListDetails
+                                        list={result().list}
+                                        creator={result().creator}
+                                        listItemCount={result().list.listItemCount}
+                                        latestItemAt={result().latestItemAt}
+                                        labels={result().list.labels}
+                                    />
+                                </blockquote>
                                 <p>
                                     {result().matches.length.toLocaleString()} of{" "}
                                     {result().followsCount.toLocaleString()} followed accounts appear on this list.

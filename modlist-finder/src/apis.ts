@@ -5,10 +5,12 @@ import { isDid } from "@atcute/lexicons/syntax";
 import * as v from "valibot";
 import {
     chunked,
+    getLatestListItemAt,
     getProfiles as getProfilesShared,
     mapConcurrent,
     type ProfileViewDetailed,
     rpc,
+    tidToDate,
 } from "../../shared/bsky";
 
 export { getProfile, getProfiles, type ProfileView, type ProfileViewDetailed } from "../../shared/bsky";
@@ -146,9 +148,6 @@ export async function getBlueskyList(
         params: { list: membership.uri, limit: 1 },
         signal,
     }));
-    // The most recently added item is returned first; extract its timestamp from the TID rkey.
-    const latestItemUri = res.items[0]?.uri;
-    const latestItemAt = latestItemUri ? tidToDate(latestItemUri.split("/").at(-1)!) : undefined;
     const listUri = parseListUri(res.list.uri);
     const listId = listUri.split("/").at(-1)!;
     return {
@@ -162,24 +161,9 @@ export async function getBlueskyList(
         },
         purpose: res.list.purpose,
         listItemCount: res.list.listItemCount,
-        latestItemAt,
+        latestItemAt: getLatestListItemAt(res.items),
         labels: res.list.labels?.map((l) => ({ val: l.val, src: l.src })),
     };
-}
-
-const S32_CHARS = "234567abcdefghijklmnopqrstuvwxyz";
-
-function tidToDate(tid: string): string | undefined {
-    if (tid.length !== 13) return undefined;
-    let n = 0n;
-    for (const ch of tid) {
-        const i = S32_CHARS.indexOf(ch);
-        if (i === -1) return undefined;
-        n = n * 32n + BigInt(i);
-    }
-    // Upper bits are microseconds since epoch; lower 10 bits are clock ID.
-    const microseconds = n >> 10n;
-    return new Date(Number(microseconds / 1000n)).toISOString();
 }
 
 export async function checkListForFollows(

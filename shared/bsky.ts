@@ -54,6 +54,27 @@ export const isEngagementHacker = (profile: ProfileViewDetailed) => {
     return follows > 2_000 && followers > 0 && follows / followers > 3;
 };
 
+const S32_CHARS = "234567abcdefghijklmnopqrstuvwxyz";
+
+export function tidToDate(tid: string): string | undefined {
+    if (tid.length !== 13) return undefined;
+    let n = 0n;
+    for (const ch of tid) {
+        const i = S32_CHARS.indexOf(ch);
+        if (i === -1) return undefined;
+        n = n * 32n + BigInt(i);
+    }
+    // Upper bits are microseconds since epoch; lower 10 bits are clock ID.
+    const microseconds = n >> 10n;
+    return new Date(Number(microseconds / 1000n)).toISOString();
+}
+
+export function getLatestListItemAt(items: readonly { uri: string; }[]): string | undefined {
+    // Bluesky returns the most recently added item first.
+    const key = items[0]?.uri.split("/").at(-1);
+    return key ? tidToDate(key) : undefined;
+}
+
 export async function mapConcurrent<T, R>(items: T[], concurrency: number, fn: (item: T) => Promise<R>): Promise<R[]> {
     const results: R[] = new Array(items.length);
     let nextIndex = 0;
