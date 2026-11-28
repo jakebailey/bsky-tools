@@ -1,17 +1,7 @@
 import "./App.css";
 
 import { useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
-import {
-    type Component,
-    createEffect,
-    createMemo,
-    createSignal,
-    For,
-    Match,
-    onCleanup,
-    Show,
-    Switch,
-} from "solid-js";
+import { type Component, createEffect, createMemo, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
 import {
     avatarFallback,
     cleanHandle,
