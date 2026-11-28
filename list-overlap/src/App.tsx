@@ -1,11 +1,9 @@
-import "water.css/out/dark.min.css";
-import "../../shared.css";
-
-import { createRouter, hashHistory, useNavigate, useSearchParams } from "@solidjs/router";
-import { type Component, createEffect, createSignal, Errored, For, Match, onCleanup, Show, Switch } from "solid-js";
+import { useNavigate, useSearchParams } from "@solidjs/router";
+import { type Component, createEffect, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
 import { avatarFallback, cleanHandle, profilePrefix } from "../../shared/bsky";
 import { HandleInput } from "../../shared/HandleInput";
 import { ProfileCard } from "../../shared/ProfileCard";
+import { ToolsBackLink } from "../../shared/ToolApp";
 import { findListOverlap, parseListLink } from "./apis";
 
 type State =
@@ -53,7 +51,7 @@ const Page: Component = () => {
 
     return (
         <div>
-            <a href=".." class="back-link" rel="external">← Bluesky Tools</a>
+            <ToolsBackLink />
             <h1>List Overlap</h1>
             <p class="subtitle">Find accounts a Bluesky user follows that appear on a list</p>
             <form
@@ -150,12 +148,4 @@ const Page: Component = () => {
     );
 };
 
-const Router = createRouter({ history: hashHistory(), routes: [{ path: "/", component: Page }] });
-
-const App: Component = () => (
-    <Errored fallback={(error) => <p class="error" role="alert">{String(error())}</p>}>
-        <Router>{(props) => <>{props.children}</>}</Router>
-    </Errored>
-);
-
-export default App;
+export default Page;

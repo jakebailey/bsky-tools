@@ -1,14 +1,11 @@
-import "water.css/out/dark.min.css";
-import "../../shared.css";
 import "./App.css";
 
-import { createRouter, hashHistory, useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
+import { useLocation, useNavigate, useParams, useSearchParams } from "@solidjs/router";
 import {
     type Component,
     createEffect,
     createMemo,
     createSignal,
-    Errored,
     For,
     Match,
     onCleanup,
@@ -26,6 +23,7 @@ import {
 } from "../../shared/bsky";
 import { HandleInput } from "../../shared/HandleInput";
 import { ProfileCard } from "../../shared/ProfileCard";
+import { ToolsBackLink } from "../../shared/ToolApp";
 import { type BlockPair, findBlockPairs, type ScanProgress } from "./apis";
 
 type PageState =
@@ -159,7 +157,7 @@ const Page: Component = () => {
 
     return (
         <div>
-            <a href=".." class="back-link" rel="external">← Bluesky Tools</a>
+            <ToolsBackLink />
             <h1>Block Connections</h1>
             <p class="subtitle">Find accounts you follow who have blocked one another</p>
             <form
@@ -310,22 +308,4 @@ const Page: Component = () => {
     );
 };
 
-const Router = createRouter({
-    history: hashHistory(),
-    routes: [{ path: "/:handle?", component: Page }],
-});
-
-const App: Component = () => (
-    <Errored
-        fallback={(error) => (
-            <div class="error">
-                <h1>Something went wrong</h1>
-                <p>{String(error())}</p>
-            </div>
-        )}
-    >
-        <Router>{(props) => <>{props.children}</>}</Router>
-    </Errored>
-);
-
-export default App;
+export default Page;

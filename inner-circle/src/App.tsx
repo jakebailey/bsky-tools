@@ -1,13 +1,12 @@
-import "water.css/out/dark.min.css";
-import "../../shared.css";
 import "./App.css";
 
 import { makePersisted } from "@solid-primitives/storage";
-import { createRouter, hashHistory, useNavigate, useParams } from "@solidjs/router";
-import { type Component, createEffect, createSignal, Errored, For, Match, Show, Switch } from "solid-js";
+import { useNavigate, useParams } from "@solidjs/router";
+import { type Component, createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
 import { avatarFallback, cleanHandle, isEngagementHacker, profilePrefix } from "../../shared/bsky";
 import { HandleInput } from "../../shared/HandleInput";
 import { ProfileCard } from "../../shared/ProfileCard";
+import { ToolsBackLink } from "../../shared/ToolApp";
 import {
     type ActorIdentifier,
     fetchMutualsSorted,
@@ -122,7 +121,7 @@ const Page: Component = () => {
 
     return (
         <div>
-            <a href=".." class="back-link" rel="external">← Bluesky Tools</a>
+            <ToolsBackLink />
             <h1>Inner Circle</h1>
             <p class="subtitle">
                 Find your mutuals who follow the fewest people, the ones where your follow really counts
@@ -226,22 +225,4 @@ const Page: Component = () => {
     );
 };
 
-const Router = createRouter({
-    history: hashHistory(),
-    routes: [{ path: "/:handle?", component: Page }],
-});
-
-const App: Component = () => (
-    <Errored
-        fallback={(err) => (
-            <div class="error">
-                <h1>Something went wrong</h1>
-                <p>{String(err())}</p>
-            </div>
-        )}
-    >
-        <Router>{(props) => <>{props.children}</>}</Router>
-    </Errored>
-);
-
-export default App;
+export default Page;
