@@ -3,9 +3,10 @@ import "./App.css";
 import { makePersisted } from "@solid-primitives/storage";
 import { useNavigate, useParams } from "@solidjs/router";
 import { type Component, createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
-import { avatarFallback, cleanHandle, isEngagementHacker, profilePrefix } from "../../shared/bsky";
+import { cleanHandle, isEngagementHacker } from "../../shared/bsky";
 import { HandleInput } from "../../shared/HandleInput";
 import { ProfileCard } from "../../shared/ProfileCard";
+import { ProfileIdentity } from "../../shared/ProfileIdentity";
 import { ToolsBackLink } from "../../shared/ToolApp";
 import {
     type ActorIdentifier,
@@ -26,11 +27,7 @@ const MutualListItem: Component<{ profile: MutualProfile; rank: number; dimHacke
     <li class={{ "profile-item": true, dimmed: props.dimHackers && isEngagementHacker(props.profile) }}>
         <div>
             <span class="mutual-rank">{props.rank}</span>
-            <img src={props.profile.avatar || avatarFallback} alt="" class="avatar-inline" />
-            <a href={`${profilePrefix}${props.profile.handle}`}>
-                {props.profile.displayName || props.profile.handle}
-            </a>{" "}
-            <span class="handle">@{props.profile.handle}</span>{" "}
+            <ProfileIdentity profile={props.profile} />{" "}
             <span class="follows-count">
                 (follows {props.profile.followsCount.toLocaleString()})
             </span>

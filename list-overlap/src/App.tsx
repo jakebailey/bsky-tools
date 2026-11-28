@@ -1,8 +1,9 @@
 import { useNavigate, useSearchParams } from "@solidjs/router";
 import { type Component, createEffect, createSignal, For, Match, onCleanup, Show, Switch } from "solid-js";
-import { avatarFallback, cleanHandle, profilePrefix } from "../../shared/bsky";
+import { cleanHandle, profilePrefix } from "../../shared/bsky";
 import { HandleInput } from "../../shared/HandleInput";
 import { ProfileCard } from "../../shared/ProfileCard";
+import { ProfileIdentity } from "../../shared/ProfileIdentity";
 import { ToolsBackLink } from "../../shared/ToolApp";
 import { findListOverlap, parseListLink } from "./apis";
 
@@ -123,15 +124,10 @@ const Page: Component = () => {
                                         <For each={result().matches}>
                                             {(profile) => (
                                                 <li class="profile-item">
-                                                    <img
-                                                        src={profile.avatar || avatarFallback}
-                                                        alt=""
-                                                        class="avatar-inline"
+                                                    <ProfileIdentity
+                                                        profile={profile}
+                                                        href={`${profilePrefix}${profile.did}`}
                                                     />
-                                                    <a href={`${profilePrefix}${profile.did}`}>
-                                                        {profile.displayName || profile.handle}
-                                                    </a>{" "}
-                                                    <span class="handle">@{profile.handle}</span>
                                                 </li>
                                             )}
                                         </For>
