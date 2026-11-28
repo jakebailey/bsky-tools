@@ -3,7 +3,14 @@ import "./App.css";
 import { makePersisted } from "@solid-primitives/storage";
 import { useNavigate, useParams } from "@solidjs/router";
 import { type Component, createEffect, createSignal, For, Match, Show, Switch } from "solid-js";
-import { avatarFallback, cleanHandle, isEngagementHacker, mapConcurrent, profilePrefix } from "../../shared/bsky";
+import {
+    avatarFallback,
+    cleanHandle,
+    getAllFollows,
+    isEngagementHacker,
+    mapConcurrent,
+    profilePrefix,
+} from "../../shared/bsky";
 import { HandleInput } from "../../shared/HandleInput";
 import { ProfileCard } from "../../shared/ProfileCard";
 import { RichText } from "../../shared/RichText";
@@ -13,7 +20,6 @@ import {
     checkListForFollows,
     getBlueskyList,
     getConstellationLists,
-    getFollows,
     getProfile,
     getProfiles,
     listAtUri,
@@ -159,9 +165,9 @@ const Page: Component = () => {
         setListChecks({});
         try {
             const cleaned = cleanHandle(handle);
-            const follows = await getFollows(cleaned, controller.signal);
+            const follows = await getAllFollows(cleaned, undefined, controller.signal);
             if (controller.signal.aborted) return;
-            setViewerFollows(follows);
+            setViewerFollows(new Set(follows.keys()));
         } catch (e) {
             if (controller.signal.aborted) return;
             setFollowsError(e instanceof Error ? e.message : String(e));

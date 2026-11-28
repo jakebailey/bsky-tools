@@ -1,6 +1,6 @@
 import { ok } from "@atcute/client";
 import type { Did } from "@atcute/lexicons/syntax";
-import type { ActorIdentifier, ResourceUri } from "@atcute/lexicons/syntax";
+import type { ResourceUri } from "@atcute/lexicons/syntax";
 import { isDid } from "@atcute/lexicons/syntax";
 import * as v from "valibot";
 import {
@@ -180,22 +180,6 @@ function tidToDate(tid: string): string | undefined {
     // Upper bits are microseconds since epoch; lower 10 bits are clock ID.
     const microseconds = n >> 10n;
     return new Date(Number(microseconds / 1000n)).toISOString();
-}
-
-export async function getFollows(actor: ActorIdentifier, signal?: AbortSignal): Promise<Set<string>> {
-    const dids = new Set<string>();
-    let cursor: string | undefined;
-    do {
-        const res = await ok(rpc.get("app.bsky.graph.getFollows", {
-            params: { actor, limit: 100, cursor },
-            signal,
-        }));
-        for (const follow of res.follows) {
-            dids.add(follow.did);
-        }
-        cursor = res.cursor;
-    } while (cursor);
-    return dids;
 }
 
 export async function checkListForFollows(
